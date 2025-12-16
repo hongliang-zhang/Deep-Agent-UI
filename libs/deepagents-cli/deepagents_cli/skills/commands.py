@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from deepagents_cli.config import COLORS, Settings, console
-from deepagents_cli.skills.load import list_skills
+from deepagents_cli.skills.load import list_skills, discover_default_skills
 
 
 def _validate_name(name: str) -> tuple[bool, str]:
@@ -118,6 +118,18 @@ def _list(agent: str, *, project: bool = False) -> None:
     else:
         # Load both user and project skills
         skills = list_skills(user_skills_dir=user_skills_dir, project_skills_dir=project_skills_dir)
+        # Also list any discovered defaults (e.g., ~/.deepagents/agent/skills)
+        default_skill_paths = discover_default_skills(settings.project_root)
+        for sp in default_skill_paths:
+            if all(s["path"] != sp for s in skills):
+                skills.append(
+                    {
+                        "name": Path(sp).parent.name,
+                        "description": "(default skill)",
+                        "path": sp,
+                        "source": "user",
+                    }
+                )
 
         if not skills:
             console.print("[yellow]No skills found.[/yellow]")

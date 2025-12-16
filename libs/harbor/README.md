@@ -60,6 +60,17 @@ uv run harbor run --agent-import-path deepagents_harbor:DeepAgentsWrapper \
   --dataset terminal-bench@2.0 -n 10 --jobs-dir jobs/terminal-bench --env daytona
 ```
 
+### One-liner for local smoke (docker, 1 task)
+```bash
+make run-terminal-bench-docker
+```
+
+### Regression (Daytona, 10 tasks)
+```bash
+export DAYTONA_API_KEY=...
+make regression-daytona
+```
+
 ## LangSmith Integration
 
 LangSmith provides tracing and observability for agent runs. The workflow:

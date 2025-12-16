@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zhang HongLiang · Web Coding 预览</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --accent: #2f81f7;
+      --muted: #8b949e;
+      --text: #e6edf3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(47,129,247,0.15), transparent 35%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .card {
+      width: min(960px, 100%);
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.4px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(47,129,247,0.12);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid rgba(47,129,247,0.4);
+    }
+    p { margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .panel {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .panel code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: var(--accent);
+      background: rgba(47,129,247,0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2ea043;
+      box-shadow: 0 0 0 6px rgba(46,160,67,0.2);
+    }
+    .time {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: var(--text);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>Zhang HongLiang · Coding Agent 预览页</h1>
+      <div class="pill">Live Preview</div>
+    </div>
+    <p>这里用于展示最终的网页输出，并验证是否包含基本的 HTML、CSS 与 JavaScript 结构。</p>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>结构</h3>
+        <p>包含基础的 <code>&lt;style&gt;</code> 与 <code>&lt;script&gt;</code>，可在此扩展页面内容。</p>
+      </div>
+      <div class="panel">
+        <h3>检查项</h3>
+        <ul style="margin: 0; padding-left: 16px; color: var(--muted); line-height: 1.6;">
+          <li>标题包含「Zhang HongLiang」</li>
+          <li>内联 CSS 在 <code>&lt;style&gt;</code> 中</li>
+          <li>JavaScript 在 <code>&lt;script&gt;</code> 中</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>动态信息</h3>
+        <p class="time" id="clock">--:--:--</p>
+        <p style="margin-top:4px;">当前时间由 JS 实时更新。</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="status-dot"></span>
+      <span>页面可直接作为预览输出。</span>
+    </div>
+  </div>
+
+  <script>
+    const clockEl = document.getElementById("clock");
+    function tick() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleString("zh-CN");
+    }
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

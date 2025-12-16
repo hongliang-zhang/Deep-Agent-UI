@@ -1,0 +1,52 @@
+{
+    "id": "331dd87b-361f-47d6-840d-ecc0aab3b453",
+    "started_at": "2025-12-14T17:43:48.427360",
+    "finished_at": null,
+    "n_total_trials": 89,
+    "stats": {
+        "n_trials": 25,
+        "n_errors": 25,
+        "evals": {
+            "deepagent-harbor__terminal-bench": {
+                "n_trials": 0,
+                "n_errors": 25,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "reward_stats": {},
+                "exception_stats": {
+                    "TypeError": [
+                        "adaptive-rejection-sampler__Za8Hwba",
+                        "bn-fit-modify__SFxXUef",
+                        "break-filter-js-from-html__N4W5iN7",
+                        "build-cython-ext__WqaVm5Q",
+                        "build-pmars__8bEc7Pi",
+                        "build-pov-ray__sq3VSXQ",
+                        "caffe-cifar-10__fehscFT",
+                        "cancel-async-tasks__UHhM64Q",
+                        "chess-best-move__LRVQpjs",
+                        "circuit-fibsqrt__9zEQAD3",
+                        "cobol-modernization__seuARyW",
+                        "code-from-image__2xkHwia",
+                        "compile-compcert__AqiSgCV",
+                        "configure-git-webserver__q6kjzqC",
+                        "constraints-scheduling__QJB43mW",
+                        "count-dataset-tokens__M6c3jSW",
+                        "crack-7z-hash__xgncGPA",
+                        "custom-memory-heap-crash__z2giKD5",
+                        "db-wal-recovery__ZRY4MKR",
+                        "distribution-search__omoNVDD",
+                        "dna-assembly__y5dkyRC",
+                        "dna-insert__mNTGJHU",
+                        "extract-elf__ZwkibdJ",
+                        "extract-moves-from-video__eQm5CQQ",
+                        "feal-differential-cryptanalysis__vb68vMQ"
+                    ]
+                }
+            }
+        }
+    },
+    "trial_results": []
+}

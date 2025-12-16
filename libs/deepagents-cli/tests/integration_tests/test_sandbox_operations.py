@@ -26,6 +26,10 @@ class TestSandboxOperations:
     @pytest.fixture(scope="class")
     def sandbox(self) -> Iterator[SandboxBackendProtocol]:
         """Provide a single sandbox instance for all tests."""
+        import os
+
+        if os.environ.get("RUNLOOP_API_KEY") is None:
+            pytest.skip("RUNLOOP_API_KEY not set; skipping RunLoop sandbox operation tests")
         with create_sandbox("runloop") as sandbox:
             yield sandbox
 

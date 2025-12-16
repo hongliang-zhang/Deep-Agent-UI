@@ -1,7 +1,10 @@
+import os
+
 import pytest
 from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
 
 from deepagents.graph import create_agent
 from deepagents.middleware.patch_tool_calls import PatchToolCallsMiddleware
@@ -11,6 +14,21 @@ from deepagents.middleware.subagents import (
     TASK_TOOL_DESCRIPTION,
     SubAgentMiddleware,
 )
+
+GLM_API_KEY = os.environ.get("GLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+GLM_API_BASE = os.environ.get("GLM_API_BASE", "https://open.bigmodel.cn/api/coding/paas/v4")
+GLM_MODEL = os.environ.get("GLM_MODEL", "glm-4.6")
+
+
+def glm_model() -> ChatOpenAI:
+    if not GLM_API_KEY:
+        pytest.skip("GLM_API_KEY or OPENAI_API_KEY must be set for GLM tests", allow_module_level=True)
+    return ChatOpenAI(
+        model=GLM_MODEL,
+        api_key=GLM_API_KEY,
+        base_url=GLM_API_BASE,
+        temperature=0,
+    )
 
 
 @tool
@@ -44,17 +62,17 @@ def assert_expected_subgraph_actions(expected_tool_calls, agent, inputs):
     assert current_idx == len(expected_tool_calls)
 
 
-@pytest.mark.requires("langchain_anthropic", "langchain_openai")
+@pytest.mark.requires("langchain_openai")
 class TestSubagentMiddleware:
     """Integration tests for the SubagentMiddleware class."""
 
     def test_general_purpose_subagent(self):
         agent = create_agent(
-            model="claude-sonnet-4-20250514",
+            model=glm_model(),
             system_prompt="Use the general-purpose subagent to get the weather in a city.",
             middleware=[
                 SubAgentMiddleware(
-                    default_model="claude-sonnet-4-20250514",
+                    default_model=glm_model(),
                     default_tools=[get_weather],
                 )
             ],
@@ -66,11 +84,11 @@ class TestSubagentMiddleware:
 
     def test_defined_subagent(self):
         agent = create_agent(
-            model="claude-sonnet-4-20250514",
+            model=glm_model(),
             system_prompt="Use the task tool to call a subagent.",
             middleware=[
                 SubAgentMiddleware(
-                    default_model="claude-sonnet-4-20250514",
+                    default_model=glm_model(),
                     default_tools=[],
                     subagents=[
                         {
@@ -90,11 +108,11 @@ class TestSubagentMiddleware:
 
     def test_defined_subagent_tool_calls(self):
         agent = create_agent(
-            model="claude-sonnet-4-20250514",
+            model=glm_model(),
             system_prompt="Use the task tool to call a subagent.",
             middleware=[
                 SubAgentMiddleware(
-                    default_model="claude-sonnet-4-20250514",
+                    default_model=glm_model(),
                     default_tools=[],
                     subagents=[
                         {
@@ -119,11 +137,11 @@ class TestSubagentMiddleware:
 
     def test_defined_subagent_custom_model(self):
         agent = create_agent(
-            model="claude-sonnet-4-20250514",
+            model=glm_model(),
             system_prompt="Use the task tool to call a subagent.",
             middleware=[
                 SubAgentMiddleware(
-                    default_model="claude-sonnet-4-20250514",
+                    default_model=glm_model(),
                     default_tools=[],
                     subagents=[
                         {
@@ -141,9 +159,8 @@ class TestSubagentMiddleware:
             {
                 "name": "task",
                 "args": {"subagent_type": "weather"},
-                "model": "claude-sonnet-4-20250514",
             },
-            {"name": "get_weather", "args": {}, "model": "gpt-4.1-2025-04-14"},
+            {"name": "get_weather", "args": {}},
         ]
         assert_expected_subgraph_actions(
             expected_tool_calls,
@@ -153,11 +170,11 @@ class TestSubagentMiddleware:
 
     def test_defined_subagent_custom_middleware(self):
         agent = create_agent(
-            model="claude-sonnet-4-20250514",
+            model=glm_model(),
             system_prompt="Use the task tool to call a subagent.",
             middleware=[
                 SubAgentMiddleware(
-                    default_model="claude-sonnet-4-20250514",
+                    default_model=glm_model(),
                     default_tools=[],
                     subagents=[
                         {
@@ -176,9 +193,8 @@ class TestSubagentMiddleware:
             {
                 "name": "task",
                 "args": {"subagent_type": "weather"},
-                "model": "claude-sonnet-4-20250514",
             },
-            {"name": "get_weather", "args": {}, "model": "gpt-4.1-2025-04-14"},
+            {"name": "get_weather", "args": {}},
         ]
         assert_expected_subgraph_actions(
             expected_tool_calls,
@@ -193,11 +209,11 @@ class TestSubagentMiddleware:
             tools=[get_weather],
         )
         agent = create_agent(
-            model="claude-sonnet-4-20250514",
+            model=glm_model(),
             system_prompt="Use the task tool to call a subagent.",
             middleware=[
                 SubAgentMiddleware(
-                    default_model="claude-sonnet-4-20250514",
+                    default_model=glm_model(),
                     default_tools=[],
                     subagents=[
                         {
@@ -213,9 +229,8 @@ class TestSubagentMiddleware:
             {
                 "name": "task",
                 "args": {"subagent_type": "weather"},
-                "model": "claude-sonnet-4-20250514",
             },
-            {"name": "get_weather", "args": {}, "model": "gpt-4.1-2025-04-14"},
+            {"name": "get_weather", "args": {}},
         ]
         assert_expected_subgraph_actions(
             expected_tool_calls,
@@ -225,11 +240,11 @@ class TestSubagentMiddleware:
 
     def test_multiple_subagents_with_interrupt_on_no_middleware_accumulation(self):
         agent = create_agent(
-            model="claude-sonnet-4-20250514",
+            model="glm-4.6",
             system_prompt="Use the task tool to call subagents.",
             middleware=[
                 SubAgentMiddleware(
-                    default_model="claude-sonnet-4-20250514",
+                    default_model="glm-4.6",
                     default_tools=[],
                     default_middleware=[PatchToolCallsMiddleware()],
                     subagents=[

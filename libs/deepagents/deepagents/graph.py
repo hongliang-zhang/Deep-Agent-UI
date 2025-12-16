@@ -1,5 +1,6 @@
 """Deepagents come with planning, filesystem, and subagents."""
 
+import os
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -8,10 +9,10 @@ from langchain.agents.middleware import HumanInTheLoopMiddleware, InterruptOnCon
 from langchain.agents.middleware.summarization import SummarizationMiddleware
 from langchain.agents.middleware.types import AgentMiddleware
 from langchain.agents.structured_output import ResponseFormat
-from langchain_anthropic import ChatAnthropic
 from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
+from langchain_openai import ChatOpenAI
 from langgraph.cache.base import BaseCache
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.store.base import BaseStore
@@ -23,17 +24,25 @@ from deepagents.middleware.patch_tool_calls import PatchToolCallsMiddleware
 from deepagents.middleware.subagents import CompiledSubAgent, SubAgent, SubAgentMiddleware
 
 BASE_AGENT_PROMPT = "In order to complete the objective that the user asks of you, you have access to a number of standard tools."
+DEFAULT_GLM_BASE_URL = "https://open.bigmodel.cn/api/coding/paas/v4"
+DEFAULT_GLM_MODEL = "glm-4.6"
 
 
-def get_default_model() -> ChatAnthropic:
-    """Get the default model for deep agents.
+def get_default_model() -> ChatOpenAI:
+    """Get the default model for deep agents using an OpenAI-compatible GLM endpoint.
 
     Returns:
-        ChatAnthropic instance configured with Claude Sonnet 4.
+        ChatOpenAI instance configured with GLM-4.6.
     """
-    return ChatAnthropic(
-        model_name="claude-sonnet-4-5-20250929",
-        max_tokens=20000,
+    api_key = os.environ.get("GLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        msg = "GLM_API_KEY (or OPENAI_API_KEY) must be set for the default GLM-4.6 model."
+        raise ValueError(msg)
+
+    return ChatOpenAI(
+        model=DEFAULT_GLM_MODEL,
+        base_url=DEFAULT_GLM_BASE_URL,
+        api_key=api_key,
     )
 
 
@@ -64,7 +73,7 @@ def create_deep_agent(
     For non-sandbox backends, the execute tool will return an error message.
 
     Args:
-        model: The model to use. Defaults to Claude Sonnet 4.
+        model: The model to use. Defaults to GLM-4.6 via OpenAI-compatible API.
         tools: The tools the agent should have access to.
         system_prompt: The additional instructions the agent should have. Will go in
             the system prompt.
@@ -98,12 +107,9 @@ def create_deep_agent(
     if model is None:
         model = get_default_model()
 
-    if (
-        model.profile is not None
-        and isinstance(model.profile, dict)
-        and "max_input_tokens" in model.profile
-        and isinstance(model.profile["max_input_tokens"], int)
-    ):
+    profile = getattr(model, "profile", None)
+    max_input_tokens = profile.get("max_input_tokens") if isinstance(profile, dict) else None
+    if isinstance(max_input_tokens, int):
         trigger = ("fraction", 0.85)
         keep = ("fraction", 0.10)
     else:

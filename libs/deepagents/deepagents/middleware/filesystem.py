@@ -646,7 +646,8 @@ def _supports_execution(backend: BackendProtocol) -> bool:
     """Check if a backend supports command execution.
 
     For CompositeBackend, checks if the default backend supports execution.
-    For other backends, checks if they implement SandboxBackendProtocol.
+    For other backends, checks if they implement SandboxBackendProtocol
+    or expose an `execute` method.
 
     Args:
         backend: The backend to check.
@@ -657,12 +658,16 @@ def _supports_execution(backend: BackendProtocol) -> bool:
     # Import here to avoid circular dependency
     from deepagents.backends.composite import CompositeBackend
 
-    # For CompositeBackend, check the default backend
+    # For CompositeBackend, check the default backend and any routed backends
     if isinstance(backend, CompositeBackend):
-        return isinstance(backend.default, SandboxBackendProtocol)
+        if _supports_execution(backend.default):
+            return True
+        return any(_supports_execution(route_backend) for route_backend in backend.routes.values())
 
-    # For other backends, use isinstance check
-    return isinstance(backend, SandboxBackendProtocol)
+    # For other backends, use protocol/interface checks
+    if isinstance(backend, SandboxBackendProtocol):
+        return True
+    return hasattr(backend, "execute")
 
 
 def _execute_tool_generator(

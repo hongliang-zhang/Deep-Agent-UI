@@ -1,0 +1,36 @@
+{
+    "task": {
+        "path": "examples/tasks/hello-world",
+        "git_url": "https://github.com/laude-institute/harbor.git",
+        "git_commit_id": null,
+        "overwrite": false,
+        "download_dir": null,
+        "source": "hello-world"
+    },
+    "trial_name": "hello-world__kRpkhmA",
+    "trials_dir": "jobs/hello-world/2025-12-14__20-39-03",
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "name": null,
+        "import_path": "deepagents_harbor:DeepAgentsWrapper",
+        "model_name": null,
+        "override_timeout_sec": null,
+        "max_timeout_sec": null,
+        "kwargs": {}
+    },
+    "environment": {
+        "type": "daytona",
+        "force_build": false,
+        "delete": true,
+        "override_cpus": null,
+        "override_memory_mb": null,
+        "override_storage_mb": null,
+        "kwargs": {}
+    },
+    "verifier": {
+        "override_timeout_sec": null,
+        "max_timeout_sec": null,
+        "disable": false
+    },
+    "job_id": "985d4b3c-81b2-4740-9d70-6166c1b42963"
+}

@@ -1,0 +1,29 @@
+{
+    "id": "985d4b3c-81b2-4740-9d70-6166c1b42963",
+    "started_at": "2025-12-14T20:39:06.079918",
+    "finished_at": "2025-12-14T20:39:48.819424",
+    "n_total_trials": 1,
+    "stats": {
+        "n_trials": 1,
+        "n_errors": 0,
+        "evals": {
+            "deepagent-harbor__hello-world": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "hello-world__kRpkhmA"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        }
+    }
+}

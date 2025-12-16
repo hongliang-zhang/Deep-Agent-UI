@@ -10,6 +10,7 @@ a class. Otherwise, a fresh sandbox is created for each test method.
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
+import os
 import pytest
 from deepagents.backends.protocol import SandboxBackendProtocol
 from deepagents.backends.sandbox import BaseSandbox
@@ -298,6 +299,8 @@ class TestRunLoopIntegration(BaseSandboxIntegrationTest):
     @pytest.fixture(scope="class")
     def sandbox(self) -> Iterator[BaseSandbox]:
         """Provide a RunLoop sandbox instance."""
+        if os.environ.get("RUNLOOP_API_KEY") is None:
+            pytest.skip("RUNLOOP_API_KEY not set; skipping RunLoop integration tests")
         with create_sandbox("runloop") as sandbox:
             yield sandbox
 
@@ -308,6 +311,8 @@ class TestDaytonaIntegration(BaseSandboxIntegrationTest):
     @pytest.fixture(scope="class")
     def sandbox(self) -> Iterator[BaseSandbox]:
         """Provide a Daytona sandbox instance."""
+        if os.environ.get("DAYTONA_API_KEY") is None:
+            pytest.skip("DAYTONA_API_KEY not set; skipping Daytona integration tests")
         with create_sandbox("daytona") as sandbox:
             yield sandbox
 
@@ -318,5 +323,7 @@ class TestModalIntegration(BaseSandboxIntegrationTest):
     @pytest.fixture(scope="class")
     def sandbox(self) -> Iterator[BaseSandbox]:
         """Provide a Modal sandbox instance."""
+        if os.environ.get("MODAL_TOKEN_ID") is None or os.environ.get("MODAL_TOKEN_SECRET") is None:
+            pytest.skip("MODAL credentials not set; skipping Modal integration tests")
         with create_sandbox("modal") as sandbox:
             yield sandbox

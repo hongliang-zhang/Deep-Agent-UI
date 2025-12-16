@@ -103,7 +103,7 @@ There are several parameters you can pass to `create_deep_agent` to create your 
 
 ### `model`
 
-By default, `deepagents` uses `"claude-sonnet-4-5-20250929"`. You can customize this by passing any [LangChain model object](https://python.langchain.com/docs/integrations/chat/).
+By default, `deepagents` uses `"glm-4.6"` via an OpenAI-compatible endpoint (`https://open.bigmodel.cn/api/coding/paas/v4`). You can customize this by passing any [LangChain model object](https://python.langchain.com/docs/integrations/chat/).
 
 ```python
 from langchain.chat_models import init_chat_model

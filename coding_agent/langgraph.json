@@ -1,0 +1,7 @@
+{
+  "dependencies": ["libs/deepagents"],
+  "graphs": {
+    "coding": "coding_agent/agent.py:agent"
+  },
+  "env": "coding_agent/.env"
+}

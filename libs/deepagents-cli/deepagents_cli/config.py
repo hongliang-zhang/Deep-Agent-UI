@@ -151,8 +151,8 @@ class Settings:
             Settings instance with detected configuration
         """
         # Detect API keys
-        openai_key = os.environ.get("OPENAI_API_KEY")
-        anthropic_key = os.environ.get("ANTHROPIC_API_KEY")
+        openai_key = os.environ.get("GLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+        anthropic_key = None  # Anthropic disabled; use GLM via OpenAI-compatible API
         google_key = os.environ.get("GOOGLE_API_KEY")
         tavily_key = os.environ.get("TAVILY_API_KEY")
 
@@ -366,29 +366,22 @@ def create_model() -> BaseChatModel:
     Uses the global settings instance to determine which model to create.
 
     Returns:
-        ChatModel instance (OpenAI or Anthropic)
+        ChatModel instance (OpenAI-compatible GLM or Gemini)
 
     Raises:
         SystemExit if no API key is configured
     """
     if settings.has_openai:
         from langchain_openai import ChatOpenAI
-
-        model_name = os.environ.get("OPENAI_MODEL", "gpt-5-mini")
-        console.print(f"[dim]Using OpenAI model: {model_name}[/dim]")
+        base_url = os.environ.get("GLM_API_BASE", "https://open.bigmodel.cn/api/coding/paas/v4")
+        model_name = os.environ.get("GLM_MODEL", os.environ.get("OPENAI_MODEL", "glm-4.6"))
+        console.print(f"[dim]Using OpenAI-compatible model: {model_name}[/dim]")
         return ChatOpenAI(
             model=model_name,
-        )
-    if settings.has_anthropic:
-        from langchain_anthropic import ChatAnthropic
-
-        model_name = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
-        console.print(f"[dim]Using Anthropic model: {model_name}[/dim]")
-        return ChatAnthropic(
-            model_name=model_name,
-            # The attribute exists, but it has a Pydantic alias which
-            # causes issues in IDEs/type checkers.
-            max_tokens=20_000,  # type: ignore[arg-type]
+            base_url=base_url,
+            api_key=settings.openai_api_key,
+            temperature=float(os.environ.get("OPENAI_TEMPERATURE", "0") or 0),
+            max_tokens=int(os.environ.get("OPENAI_MAX_TOKENS", "20000") or 20000),
         )
     if settings.has_google:
         from langchain_google_genai import ChatGoogleGenerativeAI
@@ -402,10 +395,9 @@ def create_model() -> BaseChatModel:
         )
     console.print("[bold red]Error:[/bold red] No API key configured.")
     console.print("\nPlease set one of the following environment variables:")
-    console.print("  - OPENAI_API_KEY     (for OpenAI models like gpt-5-mini)")
-    console.print("  - ANTHROPIC_API_KEY  (for Claude models)")
+    console.print("  - GLM_API_KEY or OPENAI_API_KEY     (for GLM-4.6 via OpenAI-compatible endpoint)")
     console.print("  - GOOGLE_API_KEY     (for Google Gemini models)")
     console.print("\nExample:")
-    console.print("  export OPENAI_API_KEY=your_api_key_here")
+    console.print("  export GLM_API_KEY=your_api_key_here")
     console.print("\nOr add it to your .env file.")
     sys.exit(1)

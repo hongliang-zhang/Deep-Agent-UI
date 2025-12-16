@@ -140,7 +140,9 @@ class SkillsMiddleware(AgentMiddleware):
             Path(project_skills_dir).expanduser() if project_skills_dir else None
         )
         # Store display paths for prompts
-        self.user_skills_display = f"~/.deepagents/{assistant_id}/skills"
+        self.skills_dir_display = f"~/.deepagents/{assistant_id}/skills"
+        self.user_skills_display = self.skills_dir_display
+        self.skills_dir_absolute = str(self.skills_dir)
         self.system_prompt_template = SKILLS_SYSTEM_PROMPT
 
     def _format_skills_locations(self) -> str:

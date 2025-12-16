@@ -24,6 +24,7 @@ description: Structured approach to conducting thorough web research
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
@@ -201,6 +202,21 @@ def _list_skills(skills_dir: Path, source: str) -> list[SkillMetadata]:
             skills.append(metadata)
 
     return skills
+
+
+def discover_default_skills(project_root: str | None) -> list[str]:
+    """Discover skill files in ~/.deepagents/<agent>/skills and project .deepagents/skills."""
+    paths: list[str] = []
+    default_agent_dir = Path.home() / ".deepagents" / "agent" / "skills"
+    if default_agent_dir.exists():
+        for skill_file in default_agent_dir.glob("*/SKILL.md"):
+            paths.append(str(skill_file))
+    if project_root:
+        project_skill_dir = Path(project_root) / ".deepagents" / "skills"
+        if project_skill_dir.exists():
+            for skill_file in project_skill_dir.glob("*/SKILL.md"):
+                paths.append(str(skill_file))
+    return paths
 
 
 def list_skills(

@@ -18,7 +18,7 @@ def calculate_baseline_tokens(model, agent_dir: Path, system_prompt: str, assist
     first message is sent (~5,000 tokens).
 
     Args:
-        model: LangChain model instance (ChatAnthropic or ChatOpenAI)
+        model: LangChain model instance (ChatOpenAI)
         agent_dir: Path to agent directory containing agent.md
         system_prompt: The base system prompt string
         assistant_id: The agent identifier for path references

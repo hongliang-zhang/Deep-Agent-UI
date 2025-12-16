@@ -1,8 +1,15 @@
+import os
+
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.tools import ToolRuntime
 from langchain_core.messages import ToolMessage
 from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
 from langgraph.types import Command
+
+GLM_API_KEY = os.environ.get("GLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+GLM_API_BASE = os.environ.get("GLM_API_BASE", "https://open.bigmodel.cn/api/coding/paas/v4")
+GLM_MODEL = os.environ.get("GLM_MODEL", "glm-4.6")
 
 
 def assert_all_deepagent_qualities(agent):
@@ -20,7 +27,15 @@ def assert_all_deepagent_qualities(agent):
 # Mock tools and middleware
 ###########################
 
-SAMPLE_MODEL = "claude-sonnet-4-20250514"
+if not GLM_API_KEY:
+    raise RuntimeError("GLM_API_KEY or OPENAI_API_KEY must be set for tests.")
+
+SAMPLE_MODEL = ChatOpenAI(
+    model=GLM_MODEL,
+    api_key=GLM_API_KEY,
+    base_url=GLM_API_BASE,
+    temperature=0,
+)
 
 
 @tool(description="Use this tool to get premier league standings")

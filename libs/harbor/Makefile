@@ -42,6 +42,12 @@ run-terminal-bench-runloop:
 	@mkdir -p jobs/terminal-bench
 	harbor run --agent-import-path deepagents_harbor:DeepAgentsWrapper --dataset terminal-bench@2.0 -n 10 --jobs-dir jobs/terminal-bench --env runloop
 
+smoke-docker:
+	./scripts/run_smoke_docker.sh
+
+regression-daytona:
+	./scripts/run_regression_daytona.sh
+
 ######################
 # LINTING AND FORMATTING
 ######################
@@ -80,5 +86,3 @@ help:
 	@echo 'test                         - run unit tests'
 	@echo 'test TEST_FILE=<test_file>   - run all tests in file'
 	@echo '-- DOCUMENTATION tasks are from the top-level Makefile --'
-
-

@@ -1,9 +1,10 @@
+import os
 import uuid
 
 import pytest
 from langchain.agents import create_agent
 from langchain.tools import ToolRuntime
-from langchain_anthropic import ChatAnthropic
+from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.store.memory import InMemoryStore
@@ -15,8 +16,24 @@ from deepagents.middleware.filesystem import (
     FileData,
     FilesystemMiddleware,
 )
+from langchain.agents.middleware import AgentMiddleware
 
 from ..utils import ResearchMiddleware, get_la_liga_standings, get_nba_standings, get_nfl_standings, get_premier_league_standings
+
+GLM_API_KEY = os.environ.get("GLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
+GLM_API_BASE = os.environ.get("GLM_API_BASE", "https://open.bigmodel.cn/api/coding/paas/v4")
+GLM_MODEL = os.environ.get("GLM_MODEL", "glm-4.6")
+
+
+def glm_model() -> ChatOpenAI:
+    if not GLM_API_KEY:
+        pytest.skip("GLM_API_KEY or OPENAI_API_KEY must be set for GLM-4.6 tests", allow_module_level=True)
+    return ChatOpenAI(
+        model=GLM_MODEL,
+        api_key=GLM_API_KEY,
+        base_url=GLM_API_BASE,
+        temperature=0,
+    )
 
 
 def build_composite_state_backend(runtime, *, routes):
@@ -30,11 +47,11 @@ def build_composite_state_backend(runtime, *, routes):
     return CompositeBackend(default=default_state, routes=built_routes)
 
 
-@pytest.mark.requires("langchain_anthropic")
+@pytest.mark.requires("langchain_openai")
 class TestFilesystem:
     def test_filesystem_system_prompt_override(self):
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: StateBackend(rt),
@@ -48,7 +65,7 @@ class TestFilesystem:
     def test_filesystem_system_prompt_override_with_composite_backend(self):
         backend = lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))})
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=backend,
@@ -62,7 +79,7 @@ class TestFilesystem:
 
     def test_filesystem_tool_prompt_override(self):
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: StateBackend(rt),
@@ -86,7 +103,7 @@ class TestFilesystem:
 
     def test_filesystem_tool_prompt_override_with_longterm_memory(self):
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=(lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))})),
@@ -131,7 +148,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=(lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))})),
@@ -191,7 +208,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=(lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))})),
@@ -237,7 +254,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=(lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))})),
@@ -278,7 +295,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=(lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))})),
@@ -328,7 +345,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=(lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))})),
@@ -358,7 +375,7 @@ class TestFilesystem:
         checkpointer = MemorySaver()
         store = InMemoryStore()
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -371,7 +388,9 @@ class TestFilesystem:
         response = agent.invoke(
             {
                 "messages": [
-                    HumanMessage(content="Write a haiku about Charmander to the memories directory in /charmander.txt, use the word 'fiery'")
+                    HumanMessage(
+                        content="Write a haiku about Charmander to the memories directory at /memories/charmander.txt, use the word 'fiery'"
+                    )
                 ],
                 "files": {},
             },
@@ -397,7 +416,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -423,7 +442,7 @@ class TestFilesystem:
         checkpointer = MemorySaver()
         store = InMemoryStore()
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -464,7 +483,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -494,7 +513,7 @@ class TestFilesystem:
         checkpointer = MemorySaver()
         store = InMemoryStore()
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -520,7 +539,7 @@ class TestFilesystem:
 
     def test_tool_call_with_tokens_exceeding_limit(self):
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             tools=[get_nba_standings],
             middleware=[
                 FilesystemMiddleware(
@@ -538,7 +557,7 @@ class TestFilesystem:
 
     def test_tool_call_with_tokens_exceeding_custom_limit(self):
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             tools=[get_nfl_standings],
             middleware=[
                 FilesystemMiddleware(
@@ -557,7 +576,7 @@ class TestFilesystem:
 
     def test_command_with_tool_call(self):
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             tools=[get_la_liga_standings],
             middleware=[
                 FilesystemMiddleware(
@@ -576,7 +595,7 @@ class TestFilesystem:
 
     def test_command_with_tool_call_existing_state(self):
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             tools=[get_premier_league_standings],
             middleware=[
                 FilesystemMiddleware(
@@ -603,7 +622,7 @@ class TestFilesystem:
     def test_glob_search_shortterm_only(self):
         checkpointer = MemorySaver()
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: StateBackend(rt),
@@ -672,7 +691,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -717,7 +736,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -755,7 +774,7 @@ class TestFilesystem:
     def test_grep_search_shortterm_only(self):
         checkpointer = MemorySaver()
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: StateBackend(rt),
@@ -824,7 +843,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -869,7 +888,7 @@ class TestFilesystem:
             },
         )
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(
                     backend=lambda rt: build_composite_state_backend(rt, routes={"/memories/": (lambda r: StoreBackend(r))}),
@@ -908,7 +927,7 @@ class TestFilesystem:
     def test_default_backend_fallback(self):
         checkpointer = MemorySaver()
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware()  # No backend specified
             ],
@@ -934,8 +953,6 @@ class TestFilesystem:
 
     def test_execute_tool_filtered_for_non_sandbox_backend(self):
         """Verify execute tool is filtered out when backend doesn't support it."""
-        from langchain.agents import AgentMiddleware
-
         from deepagents.backends.protocol import ExecuteResponse
 
         # Track what tools are passed to the model
@@ -950,7 +967,7 @@ class TestFilesystem:
 
         # Test with StateBackend (no execution support)
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(backend=lambda rt: StateBackend(rt)),
                 CapturingMiddleware(),
@@ -970,7 +987,7 @@ class TestFilesystem:
                 return ExecuteResponse(output="test", exit_code=0, truncated=False)
 
         agent_with_sandbox = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(backend=lambda rt: MockSandboxBackend(rt)),
                 CapturingMiddleware(),
@@ -986,8 +1003,6 @@ class TestFilesystem:
 
     def test_system_prompt_includes_execute_instructions_only_when_supported(self):
         """Verify EXECUTION_SYSTEM_PROMPT is only added when backend supports execution."""
-        from langchain.agents import AgentMiddleware
-
         from deepagents.backends.protocol import ExecuteResponse
 
         # Track system prompts passed to the model
@@ -1002,7 +1017,7 @@ class TestFilesystem:
 
         # Test with StateBackend (no execution support)
         agent = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(backend=lambda rt: StateBackend(rt)),
                 CapturingMiddleware(),
@@ -1022,7 +1037,7 @@ class TestFilesystem:
                 return ExecuteResponse(output="test", exit_code=0, truncated=False)
 
         agent_with_sandbox = create_agent(
-            model=ChatAnthropic(model="claude-sonnet-4-20250514"),
+            model=glm_model(),
             middleware=[
                 FilesystemMiddleware(backend=lambda rt: MockSandboxBackend(rt)),
                 CapturingMiddleware(),

@@ -1,0 +1,84 @@
+{
+    "id": "7ca45038-697a-4b4a-9aa9-960ab71e2c5a",
+    "task_name": "hello-world",
+    "trial_name": "hello-world__kC5kwfF",
+    "trial_uri": "file:///Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/jobs/hello-world/2025-12-14__20-36-19/hello-world__kC5kwfF",
+    "task_id": {
+        "git_url": "https://github.com/laude-institute/harbor.git",
+        "git_commit_id": null,
+        "path": "examples/tasks/hello-world"
+    },
+    "source": "hello-world",
+    "task_checksum": "4a6f7cfd9dfc9517767ced095b58c6a2bea3d61d4df219a3d97c3d3f20c7dae8",
+    "config": {
+        "task": {
+            "path": "examples/tasks/hello-world",
+            "git_url": "https://github.com/laude-institute/harbor.git",
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "hello-world"
+        },
+        "trial_name": "hello-world__kC5kwfF",
+        "trials_dir": "jobs/hello-world/2025-12-14__20-36-19",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": null,
+            "import_path": "deepagents_harbor:DeepAgentsWrapper",
+            "model_name": null,
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "daytona",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "5cb90d03-701b-4a82-bf7e-fccc85746429"
+    },
+    "agent_info": {
+        "name": "deepagent-harbor",
+        "version": "0.0.1",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "AuthenticationError",
+        "exception_message": "Error code: 401 - {'error': {'code': '401', 'message': '令牌已过期或验证不正确'}}",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 347, in run\n    await self._execute_agent()\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 228, in _execute_agent\n    await asyncio.wait_for(\n  File \"/Users/zhanghongliang/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/deepagents_harbor/deepagents_wrapper.py\", line 259, in run\n    result = await deep_agent.ainvoke(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py\", line 3137, in ainvoke\n    async for chunk in self.astream(\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py\", line 2956, in astream\n    async for _ in runner.atick(\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py\", line 304, in atick\n    await arun_with_retry(\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py\", line 137, in arun_with_retry\n    return await task.proc.ainvoke(task.input, config)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py\", line 705, in ainvoke\n    input = await asyncio.create_task(\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py\", line 473, in ainvoke\n    ret = await self.afunc(*args, **kwargs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 1185, in amodel_node\n    response = await awrap_model_call_handler(request, _execute_model_async)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 277, in final_normalized\n    final_result = await result(request, handler)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 261, in composed\n    outer_result = await outer(request, inner_handler)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/middleware/todo.py\", line 225, in awrap_model_call\n    return await handler(request.override(system_message=new_system_message))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 257, in inner_handler\n    inner_result = await inner(req, handler)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 261, in composed\n    outer_result = await outer(request, inner_handler)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/deepagents/middleware/filesystem.py\", line 980, in awrap_model_call\n    return await handler(request)\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 257, in inner_handler\n    inner_result = await inner(req, handler)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 261, in composed\n    outer_result = await outer(request, inner_handler)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/deepagents/middleware/subagents.py\", line 483, in awrap_model_call\n    return await handler(request.override(system_prompt=system_prompt))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 257, in inner_handler\n    inner_result = await inner(req, handler)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_anthropic/middleware/prompt_caching.py\", line 136, in awrap_model_call\n    return await handler(request)\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain/agents/factory.py\", line 1155, in _execute_model_async\n    output = await model_.ainvoke(messages)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_core/runnables/base.py\", line 5561, in ainvoke\n    return await self.bound.ainvoke(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py\", line 421, in ainvoke\n    llm_result = await self.agenerate_prompt(\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py\", line 1128, in agenerate_prompt\n    return await self.agenerate(\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py\", line 1086, in agenerate\n    raise exceptions[0]\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_core/language_models/chat_models.py\", line 1339, in _agenerate_with_cache\n    result = await self._agenerate(\n             ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py\", line 1630, in _agenerate\n    raise e\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/langchain_openai/chat_models/base.py\", line 1623, in _agenerate\n    raw_response = await self.async_client.with_raw_response.create(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/openai/_legacy_response.py\", line 381, in wrapped\n    return cast(LegacyAPIResponse[R], await func(*args, **kwargs))\n                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py\", line 2585, in create\n    return await self._post(\n           ^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1794, in post\n    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/zhanghongliang/Documents/deepagents_coding/libs/harbor/.venv/lib/python3.12/site-packages/openai/_base_client.py\", line 1594, in request\n    raise self._make_status_error_from_response(err.response) from None\nopenai.AuthenticationError: Error code: 401 - {'error': {'code': '401', 'message': '令牌已过期或验证不正确'}}\nDuring task with name 'model' and id '684c987d-8e15-00f5-8a65-c121e1d9765d'\n",
+        "occurred_at": "2025-12-14T20:36:46.893035"
+    },
+    "started_at": "2025-12-14T20:36:27.510619",
+    "finished_at": "2025-12-14T20:36:48.177829",
+    "environment_setup": {
+        "started_at": "2025-12-14T20:36:27.512149",
+        "finished_at": "2025-12-14T20:36:38.270821"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-14T20:36:38.270859",
+        "finished_at": "2025-12-14T20:36:38.270900"
+    },
+    "agent_execution": {
+        "started_at": "2025-12-14T20:36:38.270926",
+        "finished_at": "2025-12-14T20:36:45.677021"
+    },
+    "verifier": null
+}

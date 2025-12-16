@@ -24,11 +24,11 @@ from harbor.models.trajectories import (
     ToolCall,
     Trajectory,
 )
-from langchain.chat_models import init_chat_model
 from langchain.messages import UsageMetadata
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langsmith import trace
+from langchain_openai import ChatOpenAI
 
 from deepagents_harbor.backend import HarborSandbox
 from deepagents_harbor.tracing import create_example_id_from_instruction
@@ -81,14 +81,21 @@ class DeepAgentsWrapper(BaseAgent):
         super().__init__(logs_dir, model_name, *args, **kwargs)
 
         if model_name is None:
-            # Use DeepAgents default
-            model_name = "anthropic:claude-sonnet-4-5-20250929"
+            model_name = os.environ.get("OPENAI_MODEL", "glm-4.6")
+
+        api_key = os.environ.get("OPENAI_API_KEY")
+        base_url = os.environ.get("OPENAI_BASE_URL", "https://open.bigmodel.cn/api/coding/paas/v4")
 
         self._model_name = model_name
         self._temperature = temperature
         self._verbose = verbose
         self._use_cli_agent = use_cli_agent
-        self._model = init_chat_model(model_name, temperature=temperature)
+        self._model = ChatOpenAI(
+            model=model_name,
+            api_key=api_key,
+            base_url=base_url,
+            temperature=temperature,
+        )
 
         # LangSmith run tracking for feedback
         self._langsmith_run_id: str | None = None
