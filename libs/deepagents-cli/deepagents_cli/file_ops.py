@@ -43,6 +43,25 @@ def _count_lines(text: str) -> int:
     return len(text.splitlines())
 
 
+def _count_diff_changes(diff: str) -> tuple[int, int]:
+    """Count additions and deletions in a unified diff in a single pass.
+
+    Args:
+        diff: Unified diff string
+
+    Returns:
+        Tuple of (additions, deletions) counts
+    """
+    additions = 0
+    deletions = 0
+    for line in diff.splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            additions += 1
+        elif line.startswith("-") and not line.startswith("---"):
+            deletions += 1
+    return additions, deletions
+
+
 def compute_unified_diff(
     before: str,
     after: str,
@@ -163,11 +182,7 @@ def build_approval_preview(
         diff = compute_unified_diff(before or "", after, display_path, max_lines=100)
         additions = 0
         if diff:
-            additions = sum(
-                1
-                for line in diff.splitlines()
-                if line.startswith("+") and not line.startswith("+++")
-            )
+            additions, _ = _count_diff_changes(diff)
         total_lines = _count_lines(after)
         details = [
             f"File: {path_str}",
@@ -210,16 +225,7 @@ def build_approval_preview(
         additions = 0
         deletions = 0
         if diff:
-            additions = sum(
-                1
-                for line in diff.splitlines()
-                if line.startswith("+") and not line.startswith("+++")
-            )
-            deletions = sum(
-                1
-                for line in diff.splitlines()
-                if line.startswith("-") and not line.startswith("---")
-            )
+            additions, deletions = _count_diff_changes(diff)
         details = [
             f"File: {path_str}",
             f"Action: Replace text ({'all occurrences' if replace_all else 'single occurrence'})",
@@ -370,16 +376,7 @@ class FileOpTracker:
             )
             record.diff = diff
             if diff:
-                additions = sum(
-                    1
-                    for line in diff.splitlines()
-                    if line.startswith("+") and not line.startswith("+++")
-                )
-                deletions = sum(
-                    1
-                    for line in diff.splitlines()
-                    if line.startswith("-") and not line.startswith("---")
-                )
+                additions, deletions = _count_diff_changes(diff)
                 record.metrics.lines_added = additions
                 record.metrics.lines_removed = deletions
             elif record.tool_name == "write_file" and (record.before_content or "") == "":
